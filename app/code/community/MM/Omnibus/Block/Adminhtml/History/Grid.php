@@ -22,7 +22,7 @@ class MM_Omnibus_Block_Adminhtml_History_Grid extends Mage_Adminhtml_Block_Widge
     }
 
     #[\Override]
-    protected function _prepareCollection()
+    protected function _prepareCollection(): static
     {
         $this->setCollection(Mage::getResourceModel('mm_omnibus/price_history_collection'));
 
@@ -30,7 +30,7 @@ class MM_Omnibus_Block_Adminhtml_History_Grid extends Mage_Adminhtml_Block_Widge
     }
 
     #[\Override]
-    protected function _prepareColumns()
+    protected function _prepareColumns(): static
     {
         $helper = Mage::helper('mm_omnibus');
         $store = Mage::app()->getStore();
@@ -124,7 +124,7 @@ class MM_Omnibus_Block_Adminhtml_History_Grid extends Mage_Adminhtml_Block_Widge
     }
 
     #[\Override]
-    public function getGridUrl()
+    public function getGridUrl(): ?string
     {
         return $this->getUrl('*/*/grid', ['_current' => true]);
     }

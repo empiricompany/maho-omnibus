@@ -82,7 +82,7 @@ class MM_Omnibus_Block_Adminhtml_Dashboard_Grid extends Mage_Adminhtml_Block_Wid
      * session, otherwise the website switcher stops working.
      */
     #[\Override]
-    public function getParam($paramName, $default = null)
+    public function getParam($paramName, $default = null): mixed
     {
         if ($paramName === 'website') {
             return $this->getRequest()->getParam($paramName, $default);
@@ -92,7 +92,7 @@ class MM_Omnibus_Block_Adminhtml_Dashboard_Grid extends Mage_Adminhtml_Block_Wid
     }
 
     #[\Override]
-    protected function _prepareCollection()
+    protected function _prepareCollection(): static
     {
         $websiteId = $this->getRequest()->getParam('website');
         $websiteId = ($websiteId === null || $websiteId === '') ? null : (int) $websiteId;
@@ -167,7 +167,7 @@ class MM_Omnibus_Block_Adminhtml_Dashboard_Grid extends Mage_Adminhtml_Block_Wid
     }
 
     #[\Override]
-    protected function _prepareColumns()
+    protected function _prepareColumns(): static
     {
         $helper = Mage::helper('mm_omnibus');
         $store = Mage::app()->getStore();
@@ -310,7 +310,7 @@ class MM_Omnibus_Block_Adminhtml_Dashboard_Grid extends Mage_Adminhtml_Block_Wid
     }
 
     #[\Override]
-    public function getGridUrl()
+    public function getGridUrl(): ?string
     {
         return $this->getUrl('*/*/grid', ['_current' => true]);
     }

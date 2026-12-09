@@ -59,7 +59,7 @@ class MM_Omnibus_Block_Adminhtml_Catalog_Product_Tab_OmnibusHistory extends Mage
     }
 
     #[\Override]
-    public function getGridUrl()
+    public function getGridUrl(): ?string
     {
         return $this->getUrl('adminhtml/omnibus_history/productTabGrid', [
             'id' => $this->getProductId(),
@@ -68,7 +68,7 @@ class MM_Omnibus_Block_Adminhtml_Catalog_Product_Tab_OmnibusHistory extends Mage
     }
 
     #[\Override]
-    protected function _prepareCollection()
+    protected function _prepareCollection(): static
     {
         $productIds = $this->getRelevantProductIds();
         $resource = Mage::getSingleton('core/resource');
@@ -135,7 +135,7 @@ class MM_Omnibus_Block_Adminhtml_Catalog_Product_Tab_OmnibusHistory extends Mage
     }
 
     #[\Override]
-    protected function _prepareColumns()
+    protected function _prepareColumns(): static
     {
         $helper = Mage::helper('mm_omnibus');
         $store = Mage::app()->getStore();
