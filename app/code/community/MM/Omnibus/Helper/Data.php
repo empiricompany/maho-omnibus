@@ -16,6 +16,7 @@ class MM_Omnibus_Helper_Data extends Mage_Core_Helper_Abstract
     public const CONFIG_PRICE_BOX_SELECTOR = 'mm_omnibus/frontend/price_box_selector';
     public const CONFIG_NOTICE_POSITION = 'mm_omnibus/frontend/notice_position';
     public const CONFIG_SHOW_LOWEST_PRICE = 'mm_omnibus/frontend/show_lowest_price';
+    public const CONFIG_CROSSED_OUT_PRICE = 'mm_omnibus/frontend/crossed_out_price';
     public const LOG_FILE = 'mm_omnibus.log';
 
     public const POSITION_INSIDE = 'inside';
@@ -89,6 +90,17 @@ class MM_Omnibus_Helper_Data extends Mage_Core_Helper_Abstract
     public function shouldShowLowestPrice(int|string|null $storeId = null): bool
     {
         return Mage::getStoreConfigFlag(self::CONFIG_SHOW_LOWEST_PRICE, $storeId);
+    }
+
+    /**
+     * Whether the notice reads the crossed-out price shown on the page instead of
+     * the lowest price of the reference period from the history. Off by default:
+     * the crossed-out price is then only the fallback when the history has no
+     * lower record.
+     */
+    public function shouldUseCrossedOutPrice(int|string|null $storeId = null): bool
+    {
+        return Mage::getStoreConfigFlag(self::CONFIG_CROSSED_OUT_PRICE, $storeId);
     }
 
     public function isDebugEnabled(int|string|null $storeId = null): bool

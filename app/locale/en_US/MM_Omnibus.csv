@@ -86,4 +86,6 @@
 "When a product is on promotion, the crossed-out reference price must be no higher than the lowest price applied in the previous %d days.","When a product is on promotion, the crossed-out reference price must be no higher than the lowest price applied in the previous %d days."
 "when the lowest price was recorded.","when the lowest price was recorded."
 "Where to place the notice relative to the selected element (default: After, outside the price box so the layout of the price does not change)","Where to place the notice relative to the selected element (default: After, outside the price box so the layout of the price does not change)"
+"Use the Crossed-Out Price in the Notice","Use the Crossed-Out Price in the Notice"
+"Reads the crossed-out price shown on the page, on configurable products too as the options change, instead of the lowest price of the reference period from the history.","Reads the crossed-out price shown on the page, on configurable products too as the options change, instead of the lowest price of the reference period from the history."
 "Yes","Yes"

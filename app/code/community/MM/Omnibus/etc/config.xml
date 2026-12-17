@@ -111,6 +111,7 @@ SPDX-License-Identifier: OSL-3.0
                 <price_box_selector>.price-box</price_box_selector>
                 <notice_position>after</notice_position>
                 <show_lowest_price>0</show_lowest_price>
+                <crossed_out_price>0</crossed_out_price>
             </frontend>
             <debug>
                 <enabled>0</enabled>

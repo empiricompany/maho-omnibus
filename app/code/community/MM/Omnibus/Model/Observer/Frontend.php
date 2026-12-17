@@ -101,10 +101,20 @@ class MM_Omnibus_Model_Observer_Frontend
 
         $htmlHelper = new MM_Omnibus_Helper_Html();
 
-        $lowestPrice = $helper->shouldShowLowestPrice()
-            ? $this->lowestPrice($block->getProduct(), $productId)
-            : null;
-        $notice = $this->getNoticeHtml($productId, $lowestPrice);
+        $showLowestPrice = $helper->shouldShowLowestPrice();
+        $crossedOutPrice = $showLowestPrice && $helper->shouldUseCrossedOutPrice();
+        $product = $block->getProduct();
+
+        $lowestPrice = null;
+        if ($showLowestPrice) {
+            $lowestPrice = $crossedOutPrice
+                ? $this->referencePrice($product)
+                : $this->lowestPrice($product, $productId);
+        }
+        $variants = $showLowestPrice && !$crossedOutPrice
+            ? $this->variantTexts($product, $helper->getReferencePeriod())
+            : [];
+        $notice = $this->getNoticeHtml($productId, $lowestPrice, $variants, $crossedOutPrice);
         $selector = $helper->getPriceBoxSelector();
 
         $result = match ($helper->getNoticePosition()) {
@@ -191,27 +201,154 @@ class MM_Omnibus_Model_Observer_Frontend
         return $value !== null && $value > 0 ? $value : null;
     }
 
-    private function getNoticeHtml(int $productId, ?float $lowestPrice): string
-    {
+    /**
+     * @param array<int, string> $variants notice text per child of a configurable, keyed by child id
+     */
+    private function getNoticeHtml(
+        int $productId,
+        ?float $lowestPrice,
+        array $variants = [],
+        bool $crossedOutPrice = false,
+    ): string {
         $helper = Mage::helper('mm_omnibus');
         if (!$helper instanceof MM_Omnibus_Helper_Data) {
             return '';
         }
 
         $period = $helper->getReferencePeriod();
-        $amount = $this->formatAmount($lowestPrice);
-
-        $text = $amount === null
-            ? $helper->__('Lowest price in the last %d days.', $period)
-            : $helper->__('Lowest price in the last %d days: %s', $period, $amount);
+        $text = $this->buildText($this->formatAmount($lowestPrice), $period);
+        $textTemplate = $crossedOutPrice
+            ? $helper->__('Lowest price in the last %d days: %s', $period, '{price}')
+            : '';
 
         $block = Mage::app()->getLayout()
             ->createBlock('core/template', 'mm_omnibus.notice.' . $productId)
             ->setTemplate('mm/omnibus/notice.phtml')
             ->setData('period', $period)
-            ->setData('text', $text);
+            ->setData('text', $text)
+            ->setData('variants', $variants)
+            ->setData('crossed_out', $crossedOutPrice)
+            ->setData('text_template', $textTemplate);
 
         return (string) $block->toHtml();
+    }
+
+    /**
+     * Crossed-out price of the product as the price block prints it, used when
+     * the merchant chooses to read the notice amount from the page instead of
+     * the index.
+     */
+    private function referencePrice(mixed $product): ?float
+    {
+        if (!$product instanceof Mage_Catalog_Model_Product || !$product->getId()) {
+            return null;
+        }
+
+        $reference = $this->priceCalculator()->getDisplayedReferencePrice($product);
+
+        return $reference > 0 ? $reference : null;
+    }
+
+    /**
+     * Notice text of every child of a configurable, keyed by child product id.
+     *
+     * On a configurable the amount belongs to the variant the shopper picks, so
+     * the storefront script swaps the text when the options select a child. Each
+     * text is built here, with the same amount rule as the product's own notice:
+     * the indexed lowest price when the window has one, the child's crossed-out
+     * price otherwise.
+     *
+     * @return array<int, string>
+     */
+    private function variantTexts(?Mage_Catalog_Model_Product $product, int $period): array
+    {
+        if (!$product instanceof Mage_Catalog_Model_Product
+            || !$product->getId()
+            || $product->getTypeId() !== Mage_Catalog_Model_Product_Type::TYPE_CONFIGURABLE
+        ) {
+            return [];
+        }
+
+        $typeInstance = $product->getTypeInstance(true);
+        if (!$typeInstance instanceof Mage_Catalog_Model_Product_Type_Configurable) {
+            return [];
+        }
+
+        $childIds = $typeInstance->getUsedProductIds($product);
+        if ($childIds === []) {
+            return [];
+        }
+
+        $prices = $this->index()->getLowestPricesByProductIds($childIds, $this->websiteId());
+
+        // The child's own price is only needed when the window has no indexed
+        // lowest price: the notice then falls back to its current crossed-out
+        // price, like the product's own notice does.
+        $missing = [];
+        foreach ($childIds as $childId) {
+            if (!isset($prices[$childId]) || $prices[$childId] <= 0) {
+                $missing[] = $childId;
+            }
+        }
+        $children = $missing === [] ? [] : $this->loadChildren($missing);
+
+        $calculator = $this->priceCalculator();
+
+        $texts = [];
+        foreach ($childIds as $childId) {
+            $amount = $prices[$childId] ?? null;
+            if ($amount === null || $amount <= 0) {
+                $child = $children[$childId] ?? null;
+                $amount = $child instanceof Mage_Catalog_Model_Product
+                    ? $calculator->getDisplayedReferencePrice($child)
+                    : null;
+            }
+            $texts[$childId] = $this->buildText($this->formatAmount($amount), $period);
+        }
+
+        return $texts;
+    }
+
+    /**
+     * Child products with the attributes the reference price needs. The
+     * used-product collection of the configurable type selects no price
+     * attribute, so the children are read here with price and tax class.
+     *
+     * @param int[] $childIds
+     *
+     * @return array<int, Mage_Catalog_Model_Product>
+     */
+    private function loadChildren(array $childIds): array
+    {
+        $collection = Mage::getResourceModel('catalog/product_collection')
+            ->addAttributeToSelect(['price', 'tax_class_id'])
+            ->addFieldToFilter('entity_id', ['in' => $childIds]);
+
+        $store = Mage::app()->getStore();
+        if ($store instanceof Mage_Core_Model_Store && $store->getId()) {
+            $collection->addStoreFilter($store);
+        }
+
+        $children = [];
+        foreach ($collection as $child) {
+            if ($child instanceof Mage_Catalog_Model_Product) {
+                $children[(int) $child->getId()] = $child;
+            }
+        }
+
+        return $children;
+    }
+
+    private function buildText(?string $amount, int $period): string
+    {
+        $helper = Mage::helper('mm_omnibus');
+        if (!$helper instanceof MM_Omnibus_Helper_Data) {
+            return '';
+        }
+
+        return $amount === null
+            ? $helper->__('Lowest price in the last %d days.', $period)
+            : $helper->__('Lowest price in the last %d days: %s', $period, $amount);
     }
 
     /**

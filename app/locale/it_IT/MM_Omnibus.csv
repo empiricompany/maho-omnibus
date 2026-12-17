@@ -86,4 +86,6 @@
 "When a product is on promotion, the crossed-out reference price must be no higher than the lowest price applied in the previous %d days.","Quando un prodotto è in promozione, il prezzo di riferimento barrato non deve essere superiore al prezzo più basso applicato nei %d giorni precedenti."
 "when the lowest price was recorded.","quando è stato registrato il prezzo più basso."
 "Where to place the notice relative to the selected element (default: After, outside the price box so the layout of the price does not change)","Dove mettere la notice rispetto all'elemento selezionato (predefinito: Dopo, fuori dal price box così il layout del prezzo non cambia)"
+"Use the Crossed-Out Price in the Notice","Usa il Prezzo Barrato nella Notice"
+"Reads the crossed-out price shown on the page, on configurable products too as the options change, instead of the lowest price of the reference period from the history.","Legge il prezzo barrato mostrato in pagina, anche sui configurabili al cambio delle opzioni, invece del prezzo più basso del periodo di riferimento dallo storico."
 "Yes","Sì"

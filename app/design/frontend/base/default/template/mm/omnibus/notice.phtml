@@ -15,12 +15,16 @@
 
 $period = (int) $this->getData('period');
 $text = (string) $this->getData('text');
+$variants = $this->getData('variants');
+$variantsJson = is_array($variants) && $variants !== [] ? $this->jsonEncode((object) $variants) : '';
+$crossedOutPrice = (bool) $this->getData('crossed_out');
+$textTemplate = (string) $this->getData('text_template');
 $tooltip = $this->__(
     'The crossed-out price is the lowest price applied in the %d days preceding the price reduction.',
     $period,
 );
 ?>
-<span class="omnibus-price-notice">
+<span class="omnibus-price-notice"<?php if ($variantsJson !== ''): ?> data-omnibus-variants="<?= $this->escapeHtml($variantsJson) ?>" data-omnibus-default-text="<?= $this->escapeHtml($text) ?>"<?php endif ?><?php if ($crossedOutPrice && $textTemplate !== ''): ?> data-omnibus-crossed-out-price="1" data-omnibus-text-template="<?= $this->escapeHtml($textTemplate) ?>"<?php endif ?>>
     <span class="omnibus-price-notice__text"><?= $this->escapeHtml($text) ?></span>
     <span class="omnibus-price-notice__tooltip" data-tip="<?= $this->escapeHtml($tooltip) ?>">
         <button type="button"

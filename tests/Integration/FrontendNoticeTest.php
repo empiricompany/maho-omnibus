@@ -73,6 +73,14 @@ final class FrontendNoticeTest extends MahoTestCase
         );
     }
 
+    public function testTheCrossedOutPriceOptionIsOffByDefault(): void
+    {
+        self::assertSame(
+            '0',
+            (string) Mage::getConfig()->getNode('default/mm_omnibus/frontend/crossed_out_price'),
+        );
+    }
+
     public function testTheBulkLookupReadsTheIndexForManyProductsAtOnce(): void
     {
         $this->insertIndexRow($this->firstProductId, 20.0);

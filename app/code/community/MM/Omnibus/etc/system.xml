@@ -83,6 +83,20 @@ SPDX-License-Identifier: OSL-3.0
                             <show_in_store>0</show_in_store>
                         </show_lowest_price>
 
+                        <crossed_out_price translate="label comment">
+                            <label>Use the Crossed-Out Price in the Notice</label>
+                            <comment><![CDATA[Reads the crossed-out price shown on the page, on configurable products too as the options change, instead of the lowest price of the reference period from the history.]]></comment>
+                            <frontend_type>select</frontend_type>
+                            <source_model>adminhtml/system_config_source_yesno</source_model>
+                            <sort_order>6</sort_order>
+                            <show_in_default>1</show_in_default>
+                            <show_in_website>0</show_in_website>
+                            <show_in_store>0</show_in_store>
+                            <depends>
+                                <show_lowest_price>1</show_lowest_price>
+                            </depends>
+                        </crossed_out_price>
+
                         <price_box_selector translate="label comment">
                             <label>CSS Selector</label>
                             <comment>CSS selector of the price element the notice is placed next to (default: .price-box)</comment>

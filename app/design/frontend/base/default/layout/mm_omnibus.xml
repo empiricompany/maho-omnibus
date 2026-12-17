@@ -16,4 +16,13 @@
             </action>
         </reference>
     </default>
+
+    <catalog_product_view>
+        <reference name="head">
+            <action method="addItem">
+                <type>skin_js</type>
+                <name>js/mm/omnibus.js</name>
+            </action>
+        </reference>
+    </catalog_product_view>
 </layout>
