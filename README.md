@@ -27,10 +27,15 @@ price, and reports the products whose reference price is higher than that lowest
   under it ("Lowest price in the last 30 days.") and the explanation on hover, in the
   language of the store: product page, category and search results, widgets, related
   products. One setting, off by default, adds the amount to the note, in the currency of
-  the store view ("Lowest price in the last 30 days: 854,99 €"). No JavaScript, and one
-  notice per product when the same page shows the price more than once. The style is the
-  module's own, so the notice looks the same on every theme and updating the module never
-  requires a theme rebuild.
+  the store view ("Lowest price in the last 30 days: 854,99 €"): the lowest price of the
+  window from the compliance index, or the crossed-out price when the history has nothing
+  cheaper. On configurable products the amount follows the variant the shopper selects,
+  with the child's lowest price; a second setting, off by default, can read the
+  crossed-out price shown on the page instead of the indexed lowest price, on every
+  product type. One notice per product when the same page shows the price more than once.
+  The style is the module's own, so the notice looks the same on every theme and updating
+  the module never requires a theme rebuild; the small product page script is shipped by
+  the module too.
   
 <img width="1920" height="937" alt="frontend-category" src="https://github.com/user-attachments/assets/12f8e959-bc83-4531-87ea-69ba56b54c51" />
 
@@ -79,7 +84,8 @@ window):
 | History retention (days) | Rows older than this are removed by the nightly cron |
 | Price box selector | CSS selector of the price element (default `.price-box`) |
 | Notice position | `inside`, `before` or `after` the matched element (default `after`, outside the price box, so the crossed-out price and the discount badge keep their layout; `inside` uses the full price box row) |
-| Show the lowest price in the notice | Off by default. On, the note carries the amount as well ("Lowest price in the last 30 days: 854,99 €"): the lowest price of the window read from the compliance index (one query per listing, none when the setting is off), or the crossed-out price itself when the history has nothing cheaper |
+| Show the lowest price in the notice | Off by default. On, the note carries the amount as well ("Lowest price in the last 30 days: 854,99 €"): the lowest price of the window read from the compliance index (one query per listing, none when the setting is off), or the crossed-out price itself when the history has nothing cheaper. On configurable products the amount changes with the selected variant |
+| Use the crossed-out price in the notice | Available when the previous setting is on, off by default. On, the note reads the crossed-out price shown on the page (on configurable products it follows the options too) instead of the lowest price of the reference period from the history: the merchant is then responsible for keeping the crossed-out prices compliant with the directive |
 | Debug log | Writes the module decisions to `var/log/mm_omnibus.log` |
 
 ## When a product does not comply
