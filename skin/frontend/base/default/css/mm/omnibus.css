@@ -11,14 +11,6 @@
  */
 
 .omnibus-price-notice {
-    /* Default placement is after the price box, so these two lines are inert; they
-       only matter when the notice is configured inside the price element: the price
-       box of the storefront themes is a grid, spanning every column and keeping the
-       intrinsic width out of the track calculation (`contain: inline-size`) leaves
-       the crossed-out price and the discount badge where they already are. */
-    grid-column: 1 / -1;
-    contain: inline-size;
-
     /* In the category card the price box sits in a flex column that reorders its
        children (`order: 2`), so a notice appended after it would be displayed
        before it. Mirroring that order keeps the notice under the price; a theme
@@ -32,6 +24,19 @@
     font-size: 0.75rem;
     line-height: 1.4;
     color: inherit;
+}
+
+/* Only when the notice is configured inside the price element: the price box of
+   the storefront themes is a grid, spanning every column and keeping the
+   intrinsic width out of the track calculation (`contain: inline-size`) leaves
+   the crossed-out price and the discount badge where they already are.
+   Size containment zeroes the intrinsic width, so it must stay scoped here: on
+   the default placement after the price box the notice is a flex item sized to
+   its content (for example the wishlist price column), and a zero intrinsic
+   width collapses the text to one word per line. */
+.price-box > .omnibus-price-notice {
+    grid-column: 1 / -1;
+    contain: inline-size;
 }
 
 .omnibus-price-notice__text {
