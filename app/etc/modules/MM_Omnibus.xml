@@ -9,10 +9,12 @@ SPDX-License-Identifier: OSL-3.0
             <active>true</active>
             <codePool>community</codePool>
             <depends>
+                <Mage_Adminhtml/>
                 <Mage_Catalog/>
                 <Mage_CatalogRule/>
                 <Mage_Core/>
                 <Mage_Eav/>
+                <Mage_Index/>
             </depends>
         </MM_Omnibus>
     </modules>
